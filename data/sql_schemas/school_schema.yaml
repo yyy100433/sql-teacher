@@ -1,0 +1,200 @@
+# 学校教务数据库模式
+name: 学校教务数据库
+description: 一个完整的学校教务管理系统数据库，包含学生、教师、课程、成绩等核心表
+
+tables:
+  - name: students
+    description: 学生信息表
+    columns:
+      - name: student_id
+        type: INT
+        primary_key: true
+        description: 学生 ID
+      - name: student_name
+        type: VARCHAR(50)
+        description: 学生姓名
+      - name: gender
+        type: VARCHAR(10)
+        description: 性别（男/女）
+      - name: birth_date
+        type: DATE
+        description: 出生日期
+      - name: major
+        type: VARCHAR(50)
+        description: 专业
+      - name: enrollment_year
+        type: INT
+        description: 入学年份
+      - name: class_id
+        type: INT
+        foreign_key: classes.class_id
+        description: 班级 ID
+
+  - name: teachers
+    description: 教师信息表
+    columns:
+      - name: teacher_id
+        type: INT
+        primary_key: true
+        description: 教师 ID
+      - name: teacher_name
+        type: VARCHAR(50)
+        description: 教师姓名
+      - name: gender
+        type: VARCHAR(10)
+        description: 性别（男/女）
+      - name: department
+        type: VARCHAR(50)
+        description: 所属院系
+      - name: title
+        type: VARCHAR(20)
+        description: 职称（教授/副教授/讲师/助教）
+      - name: hire_date
+        type: DATE
+        description: 入职日期
+
+  - name: courses
+    description: 课程信息表
+    columns:
+      - name: course_id
+        type: INT
+        primary_key: true
+        description: 课程 ID
+      - name: course_name
+        type: VARCHAR(100)
+        description: 课程名称
+      - name: credits
+        type: DECIMAL(3,1)
+        description: 学分
+      - name: course_type
+        type: VARCHAR(20)
+        description: 课程类型（必修/选修）
+      - name: department
+        type: VARCHAR(50)
+        description: 开课院系
+
+  - name: classes
+    description: 班级信息表
+    columns:
+      - name: class_id
+        type: INT
+        primary_key: true
+        description: 班级 ID
+      - name: class_name
+        type: VARCHAR(50)
+        description: 班级名称
+      - name: department
+        type: VARCHAR(50)
+        description: 所属院系
+      - name: grade
+        type: INT
+        description: 年级
+
+  - name: enrollments
+    description: 选课记录表
+    columns:
+      - name: enrollment_id
+        type: INT
+        primary_key: true
+        description: 选课记录 ID
+      - name: student_id
+        type: INT
+        foreign_key: students.student_id
+        description: 学生 ID
+      - name: course_id
+        type: INT
+        foreign_key: courses.course_id
+        description: 课程 ID
+      - name: teacher_id
+        type: INT
+        foreign_key: teachers.teacher_id
+        description: 授课教师 ID
+      - name: semester
+        type: VARCHAR(20)
+        description: 学期（如：2023-2024-1）
+      - name: score
+        type: DECIMAL(5,2)
+        description: 成绩（0-100）
+
+sample_data:
+  students:
+    - [1, '王小明', '男', '2002-03-15', '计算机科学', 2020, 1]
+    - [2, '李小红', '女', '2003-07-20', '计算机科学', 2021, 2]
+    - [3, '张大力', '男', '2001-11-08', '软件工程', 2020, 3]
+    - [4, '刘美华', '女', '2002-05-12', '信息安全', 2020, 1]
+    - [5, '陈志强', '男', '2003-09-01', '人工智能', 2021, 4]
+    - [6, '赵婷婷', '女', '2002-12-25', '软件工程', 2020, 3]
+    - [7, '孙伟', '男', '2001-06-18', '计算机科学', 2020, 1]
+    - [8, '周芳', '女', '2003-02-14', '信息安全', 2021, 5]
+
+  teachers:
+    - [1, '陈教授', '男', '计算机学院', '教授', '2010-09-01']
+    - [2, '王副教授', '女', '计算机学院', '副教授', '2015-03-15']
+    - [3, '李讲师', '男', '软件学院', '讲师', '2018-07-01']
+    - [4, '张教授', '女', '信息安全学院', '教授', '2008-06-01']
+    - [5, '刘副教授', '男', '人工智能学院', '副教授', '2012-09-01']
+
+  courses:
+    - [1, '数据库原理', 4.0, '必修', '计算机学院']
+    - [2, '数据结构', 4.5, '必修', '计算机学院']
+    - [3, 'Python编程', 3.0, '选修', '软件学院']
+    - [4, '网络安全', 3.5, '必修', '信息安全学院']
+    - [5, '机器学习', 4.0, '必修', '人工智能学院']
+    - [6, '操作系统', 4.0, '必修', '计算机学院']
+    - [7, 'Web开发', 2.5, '选修', '软件学院']
+
+  classes:
+    - [1, '计科2001班', '计算机学院', 2020]
+    - [2, '计科2101班', '计算机学院', 2021]
+    - [3, '软工2001班', '软件学院', 2020]
+    - [4, '人工智能2101班', '人工智能学院', 2021]
+    - [5, '信安2101班', '信息安全学院', 2021]
+
+  enrollments:
+    - [1, 1, 1, 1, '2023-2024-1', 85.50]
+    - [2, 1, 2, 2, '2023-2024-1', 92.00]
+    - [3, 2, 1, 1, '2023-2024-1', 78.50]
+    - [4, 2, 3, 3, '2023-2024-1', 88.00]
+    - [5, 3, 2, 2, '2023-2024-1', 76.00]
+    - [6, 3, 6, 1, '2023-2024-1', 81.50]
+    - [7, 4, 4, 4, '2023-2024-1', 90.00]
+    - [8, 5, 5, 5, '2023-2024-1', 87.50]
+    - [9, 6, 6, 1, '2023-2024-1', 83.00]
+    - [10, 7, 1, 1, '2023-2024-1', 79.50]
+    - [11, 8, 4, 4, '2023-2024-1', 91.00]
+    - [12, 1, 7, 3, '2023-2024-2', 86.00]
+    - [13, 3, 7, 3, '2023-2024-2', 74.50]
+
+create_statements:
+  - "CREATE TABLE classes (class_id INT PRIMARY KEY, class_name VARCHAR(50), department VARCHAR(50), grade INT)"
+  - "CREATE TABLE students (student_id INT PRIMARY KEY, student_name VARCHAR(50), gender VARCHAR(10), birth_date DATE, major VARCHAR(50), enrollment_year INT, class_id INT, FOREIGN KEY (class_id) REFERENCES classes(class_id))"
+  - "CREATE TABLE teachers (teacher_id INT PRIMARY KEY, teacher_name VARCHAR(50), gender VARCHAR(10), department VARCHAR(50), title VARCHAR(20), hire_date DATE)"
+  - "CREATE TABLE courses (course_id INT PRIMARY KEY, course_name VARCHAR(100), credits DECIMAL(3,1), course_type VARCHAR(20), department VARCHAR(50))"
+  - "CREATE TABLE enrollments (enrollment_id INT PRIMARY KEY, student_id INT, course_id INT, teacher_id INT, semester VARCHAR(20), score DECIMAL(5,2), FOREIGN KEY (student_id) REFERENCES students(student_id), FOREIGN KEY (course_id) REFERENCES courses(course_id), FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id))"
+
+insert_statements:
+  - "INSERT INTO classes VALUES (1, '计科2001班', '计算机学院', 2020)"
+  - "INSERT INTO classes VALUES (2, '计科2101班', '计算机学院', 2021)"
+  - "INSERT INTO classes VALUES (3, '软工2001班', '软件学院', 2020)"
+  - "INSERT INTO classes VALUES (4, '人工智能2101班', '人工智能学院', 2021)"
+  - "INSERT INTO classes VALUES (5, '信安2101班', '信息安全学院', 2021)"
+  - "INSERT INTO students VALUES (1, '王小明', '男', '2002-03-15', '计算机科学', 2020, 1)"
+  - "INSERT INTO students VALUES (2, '李小红', '女', '2003-07-20', '计算机科学', 2021, 2)"
+  - "INSERT INTO students VALUES (3, '张大力', '男', '2001-11-08', '软件工程', 2020, 3)"
+  - "INSERT INTO students VALUES (4, '刘美华', '女', '2002-05-12', '信息安全', 2020, 1)"
+  - "INSERT INTO students VALUES (5, '陈志强', '男', '2003-09-01', '人工智能', 2021, 4)"
+  - "INSERT INTO students VALUES (6, '赵婷婷', '女', '2002-12-25', '软件工程', 2020, 3)"
+  - "INSERT INTO students VALUES (7, '孙伟', '男', '2001-06-18', '计算机科学', 2020, 1)"
+  - "INSERT INTO students VALUES (8, '周芳', '女', '2003-02-14', '信息安全', 2021, 5)"
+  - "INSERT INTO teachers VALUES (1, '陈教授', '男', '计算机学院', '教授', '2010-09-01')"
+  - "INSERT INTO teachers VALUES (2, '王副教授', '女', '计算机学院', '副教授', '2015-03-15')"
+  - "INSERT INTO teachers VALUES (3, '李讲师', '男', '软件学院', '讲师', '2018-07-01')"
+  - "INSERT INTO teachers VALUES (4, '张教授', '女', '信息安全学院', '教授', '2008-06-01')"
+  - "INSERT INTO teachers VALUES (5, '刘副教授', '男', '人工智能学院', '副教授', '2012-09-01')"
+  - "INSERT INTO courses VALUES (1, '数据库原理', 4.0, '必修', '计算机学院')"
+  - "INSERT INTO courses VALUES (2, '数据结构', 4.5, '必修', '计算机学院')"
+  - "INSERT INTO courses VALUES (3, 'Python编程', 3.0, '选修', '软件学院')"
+  - "INSERT INTO courses VALUES (4, '网络安全', 3.5, '必修', '信息安全学院')"
+  - "INSERT INTO courses VALUES (5, '机器学习', 4.0, '必修', '人工智能学院')"
+  - "INSERT INTO courses VALUES (6, '操作系统', 4.0, '必修', '计算机学院')"
+  - "INSERT INTO courses VALUES (7, 'Web开发', 2.5, '选修', '软件学院')"

@@ -1,0 +1,557 @@
+name: 健身房管理系统
+description: 用于管理健身房会员、教练、课程、预约及消费记录的轻量级 SQLite 数据库，支持基础运营与数据查询分析
+tables:
+- name: members
+  description: 会员基本信息表，存储注册会员的资料
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: name
+    type: TEXT
+    description: 会员姓名
+  - name: gender
+    type: INTEGER
+    description: 性别（0=未知，1=男，2=女）
+  - name: age
+    type: INTEGER
+    description: 年龄（整数，0-100）
+  - name: phone
+    type: TEXT
+    description: 手机号码（唯一标识）
+  - name: join_date
+    type: TEXT
+    description: 入会日期（格式：YYYY-MM-DD）
+  - name: status
+    type: INTEGER
+    description: 会员状态（0=冻结，1=正常，2=已退会）
+  - name: balance
+    type: NUMERIC
+    description: 账户余额（单位：元，可为负数）
+- name: coaches
+  description: 教练信息表，记录持证教练的基本资料与专长
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: name
+    type: TEXT
+    description: 教练姓名
+  - name: certification_level
+    type: TEXT
+    description: 认证等级（如：ACE、NASM、国职等）
+  - name: specialty
+    type: TEXT
+    description: 擅长领域（如：力量训练、瑜伽、康复、减脂等）
+  - name: hourly_rate
+    type: NUMERIC
+    description: 每小时授课费用（元）
+  - name: is_active
+    type: INTEGER
+    description: 是否在职（0=否，1=是）
+  - name: hire_date
+    type: TEXT
+    description: 入职日期（格式：YYYY-MM-DD）
+- name: courses
+  description: 课程信息表，定义所有可开设的团体课/私教课类型
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: title
+    type: TEXT
+    description: 课程名称（如：晨光瑜伽、燃脂搏击、核心强化）
+  - name: category
+    type: TEXT
+    description: 课程类别（如：瑜伽、团操、私教、康复、普拉提）
+  - name: duration_min
+    type: INTEGER
+    description: 课程时长（分钟）
+  - name: max_capacity
+    type: INTEGER
+    description: 最大容纳人数
+  - name: base_price
+    type: NUMERIC
+    description: 标准单价（元/节，私教课按次计费，团课按人次）
+  - name: is_group_class
+    type: INTEGER
+    description: 是否为团体课（0=否，1=是）
+- name: appointments
+  description: 预约记录表，关联会员、教练、课程及具体时间
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: member_id
+    type: INTEGER
+    foreign_key: members.id
+    description: 关联会员 ID
+  - name: coach_id
+    type: INTEGER
+    foreign_key: coaches.id
+    description: 关联教练 ID（团课可为空）
+  - name: course_id
+    type: INTEGER
+    foreign_key: courses.id
+    description: 关联课程 ID
+  - name: scheduled_date
+    type: TEXT
+    description: 预约日期（格式：YYYY-MM-DD）
+  - name: start_time
+    type: TEXT
+    description: 开始时间（格式：HH:MM，如 '09:30'）
+  - name: status
+    type: INTEGER
+    description: 预约状态（0=已取消，1=已确认，2=已完成，3=缺席）
+  - name: price_paid
+    type: NUMERIC
+    description: 实际支付金额（元，可能含折扣）
+- name: transactions
+  description: 消费交易表，记录会员充值、扣费、退款等资金变动
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: member_id
+    type: INTEGER
+    foreign_key: members.id
+    description: 关联会员 ID
+  - name: appointment_id
+    type: INTEGER
+    foreign_key: appointments.id
+    description: 关联预约 ID（可为空，如充值无预约）
+  - name: amount
+    type: NUMERIC
+    description: 交易金额（正数=充值，负数=扣费/退款）
+  - name: type
+    type: TEXT
+    description: 交易类型（'recharge'、'course_payment'、'refund'、'admin_adjust'）
+  - name: note
+    type: TEXT
+    description: 备注说明（如“首次入会赠50元”、“私教课扣费”）
+  - name: transaction_date
+    type: TEXT
+    description: 交易日期（格式：YYYY-MM-DD）
+  - name: is_reversed
+    type: INTEGER
+    description: 是否已冲正（0=否，1=是）
+sample_data:
+  members:
+  - - 1
+    - 张伟
+    - 1
+    - 32
+    - '13800138000'
+    - '2023-01-15'
+    - 1
+    - 280.0
+  - - 2
+    - 李娜
+    - 2
+    - 28
+    - '13900139000'
+    - '2023-02-20'
+    - 1
+    - 150.0
+  - - 3
+    - 王强
+    - 1
+    - 41
+    - '13600136000'
+    - '2022-11-05'
+    - 1
+    - -25.0
+  - - 4
+    - 陈静
+    - 2
+    - 35
+    - '13700137000'
+    - '2023-03-10'
+    - 1
+    - 600.0
+  - - 5
+    - 赵敏
+    - 2
+    - 26
+    - '13500135000'
+    - '2023-04-01'
+    - 1
+    - 0.0
+  - - 6
+    - 刘洋
+    - 1
+    - 33
+    - '13400134000'
+    - '2022-09-12'
+    - 0
+    - 120.0
+  - - 7
+    - 孙莉
+    - 2
+    - 29
+    - '13300133000'
+    - '2023-05-18'
+    - 1
+    - 320.0
+  - - 8
+    - 周杰
+    - 1
+    - 37
+    - '13200132000'
+    - '2022-12-03'
+    - 1
+    - 85.0
+  - - 9
+    - 吴婷
+    - 2
+    - 31
+    - '13100131000'
+    - '2023-06-22'
+    - 1
+    - 400.0
+  - - 10
+    - 郑浩
+    - 1
+    - 27
+    - '13000130000'
+    - '2023-07-05'
+    - 1
+    - 180.0
+  coaches:
+  - - 1
+    - 林峰
+    - NASM-CPT
+    - 力量训练
+    - 280.0
+    - 1
+    - '2021-03-10'
+  - - 2
+    - 黄雅
+    - ACE-YOGA
+    - 瑜伽
+    - 220.0
+    - 1
+    - '2020-08-15'
+  - - 3
+    - 徐磊
+    - 国职健身教练
+    - 燃脂团操
+    - 180.0
+    - 1
+    - '2022-01-20'
+  - - 4
+    - 高琳
+    - Pilates Method Alliance
+    - 普拉提
+    - 260.0
+    - 1
+    - '2021-11-30'
+  - - 5
+    - 马超
+    - FMS Level 1
+    - 运动康复
+    - 320.0
+    - 1
+    - '2022-05-12'
+  - - 6
+    - 苏倩
+    - ACE-PES
+    - 体态矫正
+    - 240.0
+    - 0
+    - '2023-02-28'
+  courses:
+  - - 1
+    - 晨光瑜伽
+    - 瑜伽
+    - 60
+    - 15
+    - 45.0
+    - 1
+  - - 2
+    - 燃脂搏击
+    - 团操
+    - 50
+    - 20
+    - 35.0
+    - 1
+  - - 3
+    - 核心强化私教
+    - 私教
+    - 55
+    - 1
+    - 280.0
+    - 0
+  - - 4
+    - 产后修复普拉提
+    - 普拉提
+    - 60
+    - 8
+    - 65.0
+    - 1
+  - - 5
+    - 功能性训练
+    - 私教
+    - 60
+    - 1
+    - 320.0
+    - 0
+  - - 6
+    - 办公室肩颈放松
+    - 康复
+    - 45
+    - 12
+    - 50.0
+    - 1
+  - - 7
+    - 减脂塑形综合课
+    - 团操
+    - 55
+    - 18
+    - 40.0
+    - 1
+  - - 8
+    - 初学者力量入门
+    - 私教
+    - 50
+    - 1
+    - 280.0
+    - 0
+  appointments:
+  - - 1
+    - 1
+    - 2
+    - 1
+    - '2023-08-01'
+    - 07:00
+    - 2
+    - 45.0
+  - - 2
+    - 2
+    - 1
+    - 3
+    - '2023-08-02'
+    - '14:30'
+    - 2
+    - 280.0
+  - - 3
+    - 3
+    - 3
+    - 2
+    - '2023-08-02'
+    - '19:00'
+    - 1
+    - 35.0
+  - - 4
+    - 4
+    - 4
+    - 4
+    - '2023-08-03'
+    - '10:00'
+    - 2
+    - 65.0
+  - - 5
+    - 5
+    - 5
+    - 5
+    - '2023-08-04'
+    - '16:00'
+    - 1
+    - 320.0
+  - - 6
+    - 1
+    - 3
+    - 2
+    - '2023-08-05'
+    - '19:00'
+    - 0
+    - 0.0
+  - - 7
+    - 6
+    - 1
+    - 3
+    - '2023-08-06'
+    - '10:30'
+    - 2
+    - 280.0
+  - - 8
+    - 7
+    - 2
+    - 1
+    - '2023-08-07'
+    - 07:00
+    - 2
+    - 45.0
+  - - 9
+    - 8
+    - 3
+    - 2
+    - '2023-08-08'
+    - '19:00'
+    - 1
+    - 35.0
+  - - 10
+    - 9
+    - 4
+    - 4
+    - '2023-08-09'
+    - '15:00'
+    - 2
+    - 65.0
+  transactions:
+  - - 1
+    - 1
+    - 1
+    - 45.0
+    - course_payment
+    - 晨光瑜伽课费
+    - '2023-08-01'
+    - 0
+  - - 2
+    - 2
+    - 2
+    - 280.0
+    - course_payment
+    - 核心强化私教课费
+    - '2023-08-02'
+    - 0
+  - - 3
+    - 3
+    - 3
+    - 35.0
+    - course_payment
+    - 燃脂搏击课费
+    - '2023-08-02'
+    - 0
+  - - 4
+    - 4
+    - 4
+    - 65.0
+    - course_payment
+    - 产后修复普拉提课费
+    - '2023-08-03'
+    - 0
+  - - 5
+    - 5
+    - 5
+    - 320.0
+    - course_payment
+    - 功能性训练私教课费
+    - '2023-08-04'
+    - 0
+  - - 6
+    - 1
+    - null
+    - 500.0
+    - recharge
+    - 微信充值500元
+    - '2023-07-28'
+    - 0
+  - - 7
+    - 2
+    - null
+    - 300.0
+    - recharge
+    - 支付宝充值300元
+    - '2023-07-25'
+    - 0
+  - - 8
+    - 4
+    - null
+    - 1000.0
+    - recharge
+    - 年卡预存1000元
+    - '2023-07-20'
+    - 0
+  - - 9
+    - 7
+    - 8
+    - 45.0
+    - course_payment
+    - 晨光瑜伽课费
+    - '2023-08-07'
+    - 0
+  - - 10
+    - 8
+    - 9
+    - 35.0
+    - course_payment
+    - 燃脂搏击课费
+    - '2023-08-08'
+    - 0
+create_statements:
+- CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT NOT NULL, gender INTEGER,
+  age INTEGER, phone TEXT UNIQUE, join_date TEXT, status INTEGER, balance NUMERIC)
+- CREATE TABLE coaches (id INTEGER PRIMARY KEY, name TEXT NOT NULL, certification_level
+  TEXT, specialty TEXT, hourly_rate NUMERIC, is_active INTEGER, hire_date TEXT)
+- CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT,
+  duration_min INTEGER, max_capacity INTEGER, base_price NUMERIC, is_group_class INTEGER)
+- CREATE TABLE appointments (id INTEGER PRIMARY KEY, member_id INTEGER, coach_id INTEGER,
+  course_id INTEGER, scheduled_date TEXT, start_time TEXT, status INTEGER, price_paid
+  NUMERIC, FOREIGN KEY (member_id) REFERENCES members(id), FOREIGN KEY (coach_id)
+  REFERENCES coaches(id), FOREIGN KEY (course_id) REFERENCES courses(id))
+- CREATE TABLE transactions (id INTEGER PRIMARY KEY, member_id INTEGER, appointment_id
+  INTEGER, amount NUMERIC, type TEXT, note TEXT, transaction_date TEXT, is_reversed
+  INTEGER, FOREIGN KEY (member_id) REFERENCES members(id), FOREIGN KEY (appointment_id)
+  REFERENCES appointments(id))
+insert_statements:
+- INSERT INTO members VALUES (1, '张伟', 1, 32, '13800138000', '2023-01-15', 1, 280.0)
+- INSERT INTO members VALUES (2, '李娜', 2, 28, '13900139000', '2023-02-20', 1, 150.0)
+- INSERT INTO members VALUES (3, '王强', 1, 41, '13600136000', '2022-11-05', 1, -25.0)
+- INSERT INTO members VALUES (4, '陈静', 2, 35, '13700137000', '2023-03-10', 1, 600.0)
+- INSERT INTO members VALUES (5, '赵敏', 2, 26, '13500135000', '2023-04-01', 1, 0.0)
+- INSERT INTO members VALUES (6, '刘洋', 1, 33, '13400134000', '2022-09-12', 0, 120.0)
+- INSERT INTO members VALUES (7, '孙莉', 2, 29, '13300133000', '2023-05-18', 1, 320.0)
+- INSERT INTO members VALUES (8, '周杰', 1, 37, '13200132000', '2022-12-03', 1, 85.0)
+- INSERT INTO members VALUES (9, '吴婷', 2, 31, '13100131000', '2023-06-22', 1, 400.0)
+- INSERT INTO members VALUES (10, '郑浩', 1, 27, '13000130000', '2023-07-05', 1, 180.0)
+- INSERT INTO coaches VALUES (1, '林峰', 'NASM-CPT', '力量训练', 280.0, 1, '2021-03-10')
+- INSERT INTO coaches VALUES (2, '黄雅', 'ACE-YOGA', '瑜伽', 220.0, 1, '2020-08-15')
+- INSERT INTO coaches VALUES (3, '徐磊', '国职健身教练', '燃脂团操', 180.0, 1, '2022-01-20')
+- INSERT INTO coaches VALUES (4, '高琳', 'Pilates Method Alliance', '普拉提', 260.0, 1,
+  '2021-11-30')
+- INSERT INTO coaches VALUES (5, '马超', 'FMS Level 1', '运动康复', 320.0, 1, '2022-05-12')
+- INSERT INTO coaches VALUES (6, '苏倩', 'ACE-PES', '体态矫正', 240.0, 0, '2023-02-28')
+- INSERT INTO courses VALUES (1, '晨光瑜伽', '瑜伽', 60, 15, 45.0, 1)
+- INSERT INTO courses VALUES (2, '燃脂搏击', '团操', 50, 20, 35.0, 1)
+- INSERT INTO courses VALUES (3, '核心强化私教', '私教', 55, 1, 280.0, 0)
+- INSERT INTO courses VALUES (4, '产后修复普拉提', '普拉提', 60, 8, 65.0, 1)
+- INSERT INTO courses VALUES (5, '功能性训练', '私教', 60, 1, 320.0, 0)
+- INSERT INTO courses VALUES (6, '办公室肩颈放松', '康复', 45, 12, 50.0, 1)
+- INSERT INTO courses VALUES (7, '减脂塑形综合课', '团操', 55, 18, 40.0, 1)
+- INSERT INTO courses VALUES (8, '初学者力量入门', '私教', 50, 1, 280.0, 0)
+- INSERT INTO appointments VALUES (1, 1, 2, 1, '2023-08-01', '07:00', 2, 45.0)
+- INSERT INTO appointments VALUES (2, 2, 1, 3, '2023-08-02', '14:30', 2, 280.0)
+- INSERT INTO appointments VALUES (3, 3, 3, 2, '2023-08-02', '19:00', 1, 35.0)
+- INSERT INTO appointments VALUES (4, 4, 4, 4, '2023-08-03', '10:00', 2, 65.0)
+- INSERT INTO appointments VALUES (5, 5, 5, 5, '2023-08-04', '16:00', 1, 320.0)
+- INSERT INTO appointments VALUES (6, 1, 3, 2, '2023-08-05', '19:00', 0, 0.0)
+- INSERT INTO appointments VALUES (7, 6, 1, 3, '2023-08-06', '10:30', 2, 280.0)
+- INSERT INTO appointments VALUES (8, 7, 2, 1, '2023-08-07', '07:00', 2, 45.0)
+- INSERT INTO appointments VALUES (9, 8, 3, 2, '2023-08-08', '19:00', 1, 35.0)
+- INSERT INTO appointments VALUES (10, 9, 4, 4, '2023-08-09', '15:00', 2, 65.0)
+- INSERT INTO transactions VALUES (1, 1, 1, 45.0, 'course_payment', '晨光瑜伽课费', '2023-08-01',
+  0)
+- INSERT INTO transactions VALUES (2, 2, 2, 280.0, 'course_payment', '核心强化私教课费', '2023-08-02',
+  0)
+- INSERT INTO transactions VALUES (3, 3, 3, 35.0, 'course_payment', '燃脂搏击课费', '2023-08-02',
+  0)
+- INSERT INTO transactions VALUES (4, 4, 4, 65.0, 'course_payment', '产后修复普拉提课费', '2023-08-03',
+  0)
+- INSERT INTO transactions VALUES (5, 5, 5, 320.0, 'course_payment', '功能性训练私教课费',
+  '2023-08-04', 0)
+- INSERT INTO transactions VALUES (6, 1, NULL, 500.0, 'recharge', '微信充值500元', '2023-07-28',
+  0)
+- INSERT INTO transactions VALUES (7, 2, NULL, 300.0, 'recharge', '支付宝充值300元', '2023-07-25',
+  0)
+- INSERT INTO transactions VALUES (8, 4, NULL, 1000.0, 'recharge', '年卡预存1000元', '2023-07-20',
+  0)
+- INSERT INTO transactions VALUES (9, 7, 8, 45.0, 'course_payment', '晨光瑜伽课费', '2023-08-07',
+  0)
+- INSERT INTO transactions VALUES (10, 8, 9, 35.0, 'course_payment', '燃脂搏击课费', '2023-08-08',
+  0)

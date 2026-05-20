@@ -1,0 +1,159 @@
+# 电商数据库模式示例
+name: 电商数据库
+description: 一个完整的电商系统数据库，包含用户、商品、订单等核心表
+
+tables:
+  - name: users
+    description: 用户信息表
+    columns:
+      - name: user_id
+        type: INT
+        primary_key: true
+        description: 用户 ID
+      - name: username
+        type: VARCHAR(50)
+        description: 用户名
+      - name: email
+        type: VARCHAR(100)
+        description: 邮箱地址
+      - name: registration_date
+        type: DATE
+        description: 注册日期
+      - name: city
+        type: VARCHAR(50)
+        description: 所在城市
+      - name: membership_level
+        type: VARCHAR(20)
+        description: 会员等级（普通/VIP/超级 VIP）
+
+  - name: products
+    description: 商品信息表
+    columns:
+      - name: product_id
+        type: INT
+        primary_key: true
+        description: 商品 ID
+      - name: product_name
+        type: VARCHAR(200)
+        description: 商品名称
+      - name: category
+        type: VARCHAR(50)
+        description: 商品分类
+      - name: price
+        type: DECIMAL(10,2)
+        description: 价格
+      - name: stock_quantity
+        type: INT
+        description: 库存数量
+      - name: brand
+        type: VARCHAR(50)
+        description: 品牌
+      - name: release_date
+        type: DATE
+        description: 上架日期
+
+  - name: orders
+    description: 订单信息表
+    columns:
+      - name: order_id
+        type: INT
+        primary_key: true
+        description: 订单 ID
+      - name: user_id
+        type: INT
+        foreign_key: users.user_id
+        description: 下单用户 ID
+      - name: order_date
+        type: DATETIME
+        description: 下单时间
+      - name: total_amount
+        type: DECIMAL(10,2)
+        description: 订单总金额
+      - name: status
+        type: VARCHAR(20)
+        description: 订单状态（待支付/已支付/已发货/已完成/已取消）
+
+  - name: order_items
+    description: 订单明细表
+    columns:
+      - name: item_id
+        type: INT
+        primary_key: true
+        description: 明细 ID
+      - name: order_id
+        type: INT
+        foreign_key: orders.order_id
+        description: 订单 ID
+      - name: product_id
+        type: INT
+        foreign_key: products.product_id
+        description: 商品 ID
+      - name: quantity
+        type: INT
+        description: 购买数量
+      - name: unit_price
+        type: DECIMAL(10,2)
+        description: 单价
+
+sample_data:
+  users:
+    - [1, '张三', 'zhangsan@example.com', '2023-01-15', '北京', 'VIP']
+    - [2, '李四', 'lisi@example.com', '2023-02-20', '上海', '普通']
+    - [3, '王五', 'wangwu@example.com', '2023-03-10', '广州', '超级 VIP']
+    - [4, '赵六', 'zhaoliu@example.com', '2023-04-05', '深圳', '普通']
+    - [5, '钱七', 'qianqi@example.com', '2023-05-12', '杭州', 'VIP']
+
+  products:
+    - [1, '智能扫地机器人 X1', '家用电器', 2999.00, 150, '智家科技', '2023-01-01']
+    - [2, '无线吸尘器 V2', '家用电器', 1599.00, 80, '清洁大师', '2023-02-15']
+    - [3, '空气净化器 Pro', '家用电器', 2199.00, 120, '清新空气', '2023-03-01']
+    - [4, '智能手表 S3', '数码产品', 1299.00, 200, '智家科技', '2023-03-20']
+    - [5, '蓝牙耳机 B5', '数码产品', 399.00, 300, '音悦汇', '2023-04-10']
+    - [6, '机械键盘 K7', '数码产品', 599.00, 150, '极客外设', '2023-05-01']
+    - [7, '智能音箱 A1', '智能家居', 299.00, 250, '智家科技', '2023-05-15']
+    - [8, '电动牙刷 E2', '个人护理', 199.00, 400, '健康生活', '2023-06-01']
+
+  orders:
+    - [101, 1, '2023-06-01 10:30:00', 3598.00, '已完成']
+    - [102, 2, '2023-06-02 14:20:00', 1599.00, '已发货']
+    - [103, 1, '2023-06-03 09:15:00', 399.00, '已完成']
+    - [104, 3, '2023-06-04 16:45:00', 5398.00, '已完成']
+    - [105, 4, '2023-06-05 11:00:00', 898.00, '待支付']
+    - [106, 5, '2023-06-06 13:30:00', 2199.00, '已支付']
+    - [107, 2, '2023-06-07 15:20:00', 1299.00, '已发货']
+    - [108, 3, '2023-06-08 10:10:00', 599.00, '已完成']
+
+  order_items:
+    - [1001, 101, 1, 1, 2999.00]
+    - [1002, 101, 7, 2, 299.00]
+    - [1003, 102, 2, 1, 1599.00]
+    - [1004, 103, 5, 1, 399.00]
+    - [1005, 104, 3, 1, 2199.00]
+    - [1006, 104, 4, 1, 1299.00]
+    - [1007, 104, 8, 5, 199.00]
+    - [1008, 105, 5, 2, 399.00]
+    - [1009, 105, 7, 1, 299.00]
+    - [1010, 106, 3, 1, 2199.00]
+    - [1011, 107, 4, 1, 1299.00]
+    - [1012, 108, 6, 1, 599.00]
+
+create_statements:
+  - "CREATE TABLE users (user_id INT PRIMARY KEY, username VARCHAR(50), email VARCHAR(100), registration_date DATE, city VARCHAR(50), membership_level VARCHAR(20))"
+  - "CREATE TABLE products (product_id INT PRIMARY KEY, product_name VARCHAR(200), category VARCHAR(50), price DECIMAL(10,2), stock_quantity INT, brand VARCHAR(50), release_date DATE)"
+  - "CREATE TABLE orders (order_id INT PRIMARY KEY, user_id INT, order_date DATETIME, total_amount DECIMAL(10,2), status VARCHAR(20), FOREIGN KEY (user_id) REFERENCES users(user_id))"
+  - "CREATE TABLE order_items (item_id INT PRIMARY KEY, order_id INT, product_id INT, quantity INT, unit_price DECIMAL(10,2), FOREIGN KEY (order_id) REFERENCES orders(order_id), FOREIGN KEY (product_id) REFERENCES products(product_id))"
+
+insert_statements:
+  - "INSERT INTO users VALUES (1, '张三', 'zhangsan@example.com', '2023-01-15', '北京', 'VIP')"
+  - "INSERT INTO users VALUES (2, '李四', 'lisi@example.com', '2023-02-20', '上海', '普通')"
+  - "INSERT INTO users VALUES (3, '王五', 'wangwu@example.com', '2023-03-10', '广州', '超级 VIP')"
+  - "INSERT INTO users VALUES (4, '赵六', 'zhaoliu@example.com', '2023-04-05', '深圳', '普通')"
+  - "INSERT INTO users VALUES (5, '钱七', 'qianqi@example.com', '2023-05-12', '杭州', 'VIP')"
+  - "INSERT INTO products VALUES (1, '智能扫地机器人 X1', '家用电器', 2999.00, 150, '智家科技', '2023-01-01')"
+  - "INSERT INTO products VALUES (2, '无线吸尘器 V2', '家用电器', 1599.00, 80, '清洁大师', '2023-02-15')"
+  - "INSERT INTO products VALUES (3, '空气净化器 Pro', '家用电器', 2199.00, 120, '清新空气', '2023-03-01')"
+  - "INSERT INTO products VALUES (4, '智能手表 S3', '数码产品', 1299.00, 200, '智家科技', '2023-03-20')"
+  - "INSERT INTO products VALUES (5, '蓝牙耳机 B5', '数码产品', 399.00, 300, '音悦汇', '2023-04-10')"
+  - "INSERT INTO products VALUES (6, '机械键盘 K7', '数码产品', 599.00, 150, '极客外设', '2023-05-01')"
+  - "INSERT INTO products VALUES (7, '智能音箱 A1', '智能家居', 299.00, 250, '智家科技', '2023-05-15')"
+  - "INSERT INTO products VALUES (8, '电动牙刷 E2', '个人护理', 199.00, 400, '健康生活', '2023-06-01')"

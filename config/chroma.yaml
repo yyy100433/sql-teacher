@@ -1,0 +1,15 @@
+# Chroma 向量数据库配置（SQL 随身教练中未使用，保留以兼容 config_handler）
+
+# 向量数据库路径
+persist_directory: storage/chroma_db
+
+# Embedding 模型配置
+embedding_model: text-embedding-v2
+
+# 文本切块配置
+chunk_size: 500
+chunk_overlap: 50
+
+# 检索配置
+search_k: 5
+score_threshold: 0.5

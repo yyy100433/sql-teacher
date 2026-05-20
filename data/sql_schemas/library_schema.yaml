@@ -1,0 +1,148 @@
+# 图书馆管理数据库模式
+name: 图书馆管理数据库
+description: 一个完整的图书馆管理系统数据库，包含图书、读者、借阅记录等核心表
+
+tables:
+  - name: readers
+    description: 读者信息表
+    columns:
+      - name: reader_id
+        type: INT
+        primary_key: true
+        description: 读者 ID
+      - name: reader_name
+        type: VARCHAR(50)
+        description: 读者姓名
+      - name: gender
+        type: VARCHAR(10)
+        description: 性别（男/女）
+      - name: phone
+        type: VARCHAR(20)
+        description: 联系电话
+      - name: email
+        type: VARCHAR(100)
+        description: 电子邮箱
+      - name: reader_type
+        type: VARCHAR(20)
+        description: 读者类型（学生/教师/校外人员）
+      - name: register_date
+        type: DATE
+        description: 注册日期
+      - name: max_books
+        type: INT
+        description: 最大借阅数量
+
+  - name: books
+    description: 图书信息表
+    columns:
+      - name: book_id
+        type: INT
+        primary_key: true
+        description: 图书 ID
+      - name: book_name
+        type: VARCHAR(200)
+        description: 书名
+      - name: author
+        type: VARCHAR(100)
+        description: 作者
+      - name: publisher
+        type: VARCHAR(100)
+        description: 出版社
+      - name: publish_year
+        type: INT
+        description: 出版年份
+      - name: category
+        type: VARCHAR(50)
+        description: 图书类别
+      - name: isbn
+        type: VARCHAR(20)
+        description: ISBN编号
+      - name: price
+        type: DECIMAL(10,2)
+        description: 价格
+      - name: total_quantity
+        type: INT
+        description: 总数量
+      - name: available_quantity
+        type: INT
+        description: 可借数量
+
+  - name: borrow_records
+    description: 借阅记录表
+    columns:
+      - name: borrow_id
+        type: INT
+        primary_key: true
+        description: 借阅记录 ID
+      - name: reader_id
+        type: INT
+        foreign_key: readers.reader_id
+        description: 读者 ID
+      - name: book_id
+        type: INT
+        foreign_key: books.book_id
+        description: 图书 ID
+      - name: borrow_date
+        type: DATE
+        description: 借阅日期
+      - name: due_date
+        type: DATE
+        description: 应还日期
+      - name: return_date
+        type: DATE
+        description: 实际归还日期
+      - name: status
+        type: VARCHAR(20)
+        description: 借阅状态（借阅中/已归还/逾期）
+
+sample_data:
+  readers:
+    - [1, '张三', '男', '13800138001', 'zhangsan@example.com', '学生', '2023-01-15', 5]
+    - [2, '李四', '女', '13800138002', 'lisi@example.com', '教师', '2022-09-01', 10]
+    - [3, '王五', '男', '13800138003', 'wangwu@example.com', '学生', '2023-03-10', 5]
+    - [4, '赵六', '女', '13800138004', 'zhaoliu@example.com', '学生', '2023-02-20', 5]
+    - [5, '钱七', '男', '13800138005', 'qianqi@example.com', '教师', '2021-08-15', 10]
+    - [6, '孙八', '女', '13800138006', 'sunba@example.com', '校外人员', '2023-06-01', 3]
+
+  books:
+    - [1, '数据库系统概论', '王珊', '高等教育出版社', 2020, '计算机', '9787040401011', 59.00, 10, 8]
+    - [2, '数据结构与算法', '严蔚敏', '清华大学出版社', 2019, '计算机', '9787302023456', 45.00, 15, 12]
+    - [3, '深入理解计算机系统', 'Randal E. Bryant', '机械工业出版社', 2021, '计算机', '9787111544937', 139.00, 8, 5]
+    - [4, '三体', '刘慈欣', '重庆出版社', 2018, '科幻小说', '9787536692930', 38.00, 20, 15]
+    - [5, '活着', '余华', '作家出版社', 2017, '文学', '9787506365437', 28.00, 25, 20]
+    - [6, '百年孤独', '加西亚·马尔克斯', '南海出版公司', 2020, '文学', '9787544253994', 55.00, 18, 10]
+    - [7, 'Python编程：从入门到实践', 'Eric Matthes', '人民邮电出版社', 2022, '计算机', '9787115428028', 89.00, 12, 6]
+    - [8, '红楼梦', '曹雪芹', '人民文学出版社', 2019, '古典文学', '9787020002207', 45.00, 30, 25]
+
+  borrow_records:
+    - [1, 1, 1, '2024-01-05', '2024-02-05', '2024-01-28', '已归还']
+    - [2, 1, 4, '2024-01-10', '2024-02-10', NULL, '借阅中']
+    - [3, 2, 2, '2024-01-08', '2024-03-08', NULL, '借阅中']
+    - [4, 3, 5, '2023-12-15', '2024-01-15', '2024-01-20', '逾期']
+    - [5, 4, 7, '2024-01-12', '2024-02-12', NULL, '借阅中']
+    - [6, 5, 3, '2024-01-01', '2024-03-01', NULL, '借阅中']
+    - [7, 2, 8, '2023-12-20', '2024-02-20', '2024-01-15', '已归还']
+    - [8, 6, 6, '2024-01-03', '2024-02-03', '2024-01-25', '已归还']
+    - [9, 1, 2, '2024-01-20', '2024-02-20', NULL, '借阅中']
+    - [10, 3, 4, '2024-01-15', '2024-02-15', NULL, '借阅中']
+
+create_statements:
+  - "CREATE TABLE readers (reader_id INT PRIMARY KEY, reader_name VARCHAR(50), gender VARCHAR(10), phone VARCHAR(20), email VARCHAR(100), reader_type VARCHAR(20), register_date DATE, max_books INT)"
+  - "CREATE TABLE books (book_id INT PRIMARY KEY, book_name VARCHAR(200), author VARCHAR(100), publisher VARCHAR(100), publish_year INT, category VARCHAR(50), isbn VARCHAR(20), price DECIMAL(10,2), total_quantity INT, available_quantity INT)"
+  - "CREATE TABLE borrow_records (borrow_id INT PRIMARY KEY, reader_id INT, book_id INT, borrow_date DATE, due_date DATE, return_date DATE, status VARCHAR(20), FOREIGN KEY (reader_id) REFERENCES readers(reader_id), FOREIGN KEY (book_id) REFERENCES books(book_id))"
+
+insert_statements:
+  - "INSERT INTO readers VALUES (1, '张三', '男', '13800138001', 'zhangsan@example.com', '学生', '2023-01-15', 5)"
+  - "INSERT INTO readers VALUES (2, '李四', '女', '13800138002', 'lisi@example.com', '教师', '2022-09-01', 10)"
+  - "INSERT INTO readers VALUES (3, '王五', '男', '13800138003', 'wangwu@example.com', '学生', '2023-03-10', 5)"
+  - "INSERT INTO readers VALUES (4, '赵六', '女', '13800138004', 'zhaoliu@example.com', '学生', '2023-02-20', 5)"
+  - "INSERT INTO readers VALUES (5, '钱七', '男', '13800138005', 'qianqi@example.com', '教师', '2021-08-15', 10)"
+  - "INSERT INTO readers VALUES (6, '孙八', '女', '13800138006', 'sunba@example.com', '校外人员', '2023-06-01', 3)"
+  - "INSERT INTO books VALUES (1, '数据库系统概论', '王珊', '高等教育出版社', 2020, '计算机', '9787040401011', 59.00, 10, 8)"
+  - "INSERT INTO books VALUES (2, '数据结构与算法', '严蔚敏', '清华大学出版社', 2019, '计算机', '9787302023456', 45.00, 15, 12)"
+  - "INSERT INTO books VALUES (3, '深入理解计算机系统', 'Randal E. Bryant', '机械工业出版社', 2021, '计算机', '9787111544937', 139.00, 8, 5)"
+  - "INSERT INTO books VALUES (4, '三体', '刘慈欣', '重庆出版社', 2018, '科幻小说', '9787536692930', 38.00, 20, 15)"
+  - "INSERT INTO books VALUES (5, '活着', '余华', '作家出版社', 2017, '文学', '9787506365437', 28.00, 25, 20)"
+  - "INSERT INTO books VALUES (6, '百年孤独', '加西亚·马尔克斯', '南海出版公司', 2020, '文学', '9787544253994', 55.00, 18, 10)"
+  - "INSERT INTO books VALUES (7, 'Python编程：从入门到实践', 'Eric Matthes', '人民邮电出版社', 2022, '计算机', '9787115428028', 89.00, 12, 6)"
+  - "INSERT INTO books VALUES (8, '红楼梦', '曹雪芹', '人民文学出版社', 2019, '古典文学', '9787020002207', 45.00, 30, 25)"

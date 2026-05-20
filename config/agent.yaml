@@ -1,0 +1,34 @@
+# Agent 业务配置（SQL 随身教练中未使用，保留以兼容 config_handler）
+
+# Agent 行为配置
+agent:
+  # 最大迭代次数
+  max_iterations: 10
+  # 是否显示详细日志
+  verbose: true
+  # 是否处理解析错误
+  handle_parsing_errors: true
+
+# SQL 学习 Agent 专用配置
+sql_learning:
+  # 默认难度
+  default_difficulty: medium
+  # 题目类型列表
+  question_types:
+    - select
+    - filter
+    - join
+    - aggregation
+    - group_by
+    - order_by
+    - subquery
+    - nested
+  # 评分阈值
+  correctness_threshold: 80
+
+# 学习进度配置
+progress:
+  # 数据保存路径
+  save_path: data/sql_progress
+  # 自动保存间隔（秒）
+  auto_save_interval: 60

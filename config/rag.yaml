@@ -1,0 +1,13 @@
+# SQL 随身教练 - 模型配置
+
+# 聊天模型名称（通义千问）
+chat_model_name: qwen-plus
+
+# Embedding 模型名称
+embedding_model_name: text-embedding-v2
+
+# 模型参数
+model_params:
+  temperature: 0.7
+  max_tokens: 4096
+  top_p: 0.95

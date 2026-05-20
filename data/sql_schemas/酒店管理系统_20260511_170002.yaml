@@ -1,0 +1,553 @@
+name: 酒店管理系统
+description: 用于管理客房、客户预订、附加服务及账单结算的轻量级酒店业务数据库，支持基础运营场景
+tables:
+- name: customers
+  description: 存储客户基本信息
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: full_name
+    type: TEXT
+    description: 客户全名
+  - name: phone
+    type: TEXT
+    description: 手机号码（格式如 +8613812345678）
+  - name: email
+    type: TEXT
+    description: 电子邮箱（可为空）
+  - name: is_vip
+    type: INTEGER
+    description: 是否为VIP客户（0=否，1=是）
+  - name: registration_date
+    type: TEXT
+    description: 注册日期（ISO 8601 格式字符串，如 '2023-05-12'）
+- name: rooms
+  description: 存储客房信息及状态
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: room_number
+    type: TEXT
+    description: 房间号（如 '101', '2208A'）
+  - name: room_type
+    type: TEXT
+    description: 房型（如 '标准间', '豪华套房', '家庭房'）
+  - name: price_per_night
+    type: NUMERIC
+    description: 每晚价格（单位：元）
+  - name: capacity
+    type: INTEGER
+    description: 最多入住人数
+  - name: is_available
+    type: INTEGER
+    description: 当前是否可预订（0=否，1=是）
+- name: bookings
+  description: 存储客户预订记录
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: customer_id
+    type: INTEGER
+    foreign_key: customers.id
+    description: 关联客户ID
+  - name: room_id
+    type: INTEGER
+    foreign_key: rooms.id
+    description: 关联房间ID
+  - name: check_in_date
+    type: TEXT
+    description: 入住日期（ISO 8601 格式字符串）
+  - name: check_out_date
+    type: TEXT
+    description: 离店日期（ISO 8601 格式字符串）
+  - name: status
+    type: TEXT
+    description: 预订状态（'confirmed', 'checked_in', 'checked_out', 'cancelled'）
+  - name: total_nights
+    type: INTEGER
+    description: 入住总晚数（计算得出，非实时更新）
+- name: services
+  description: 酒店提供的附加服务清单（如早餐、接送、洗衣等）
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: service_name
+    type: TEXT
+    description: 服务名称
+  - name: description
+    type: TEXT
+    description: 服务简要说明
+  - name: base_price
+    type: NUMERIC
+    description: 基础单价（单位：元）
+  - name: is_available
+    type: INTEGER
+    description: 是否当前提供该服务（0=否，1=是）
+- name: billing_items
+  description: 账单明细项（每个预订可关联多个服务或房费条目）
+  columns:
+  - name: id
+    type: INTEGER
+    primary_key: true
+    description: 主键 ID
+  - name: booking_id
+    type: INTEGER
+    foreign_key: bookings.id
+    description: 关联预订ID
+  - name: service_id
+    type: INTEGER
+    foreign_key: services.id
+    description: 关联服务ID（若为房费则为 NULL）
+  - name: item_type
+    type: TEXT
+    description: 条目类型（'room_fee', 'service', 'discount'）
+  - name: amount
+    type: NUMERIC
+    description: 金额（正数为收费，负数为折扣）
+  - name: quantity
+    type: INTEGER
+    description: 数量（如早餐份数、洗衣件数）
+  - name: notes
+    type: TEXT
+    description: 备注（如 '含双早', '延迟退房加收1晚'）
+sample_data:
+  customers:
+  - - 1
+    - 张伟
+    - '+8613911112222'
+    - zhangwei@example.com
+    - 1
+    - '2023-03-15'
+  - - 2
+    - 李娜
+    - '+8615833334444'
+    - lina@domain.cn
+    - 0
+    - '2023-04-22'
+  - - 3
+    - 王建国
+    - '+8618655556666'
+    - ''
+    - 1
+    - '2023-01-08'
+  - - 4
+    - 陈静
+    - '+8613777778888'
+    - chenjing@mail.org
+    - 0
+    - '2023-06-30'
+  - - 5
+    - 赵敏
+    - '+8615999990000'
+    - zhaomin@hotel.net
+    - 1
+    - '2023-07-12'
+  - - 6
+    - 黄志强
+    - '+8618811112222'
+    - ''
+    - 0
+    - '2023-08-05'
+  - - 7
+    - 徐雅婷
+    - '+8613633334444'
+    - xuyating@vip.cn
+    - 1
+    - '2023-09-18'
+  - - 8
+    - 周杰
+    - '+8615555556666'
+    - zhoujie@outlook.com
+    - 0
+    - '2023-10-10'
+  - - 9
+    - 吴芳
+    - '+8613377778888'
+    - wufang@gmail.com
+    - 1
+    - '2023-11-03'
+  - - 10
+    - 郑浩
+    - '+8618799990000'
+    - ''
+    - 0
+    - '2023-12-20'
+  rooms:
+  - - 1
+    - '101'
+    - 标准间
+    - 320.0
+    - 2
+    - 1
+  - - 2
+    - '102'
+    - 标准间
+    - 320.0
+    - 2
+    - 1
+  - - 3
+    - '201'
+    - 豪华单间
+    - 480.0
+    - 1
+    - 1
+  - - 4
+    - '202'
+    - 豪华单间
+    - 480.0
+    - 1
+    - 0
+  - - 5
+    - '301'
+    - 家庭房
+    - 680.0
+    - 4
+    - 1
+  - - 6
+    - '302'
+    - 家庭房
+    - 680.0
+    - 4
+    - 1
+  - - 7
+    - '401'
+    - 豪华套房
+    - 980.0
+    - 3
+    - 1
+  - - 8
+    - '402'
+    - 豪华套房
+    - 980.0
+    - 3
+    - 1
+  - - 9
+    - '501'
+    - 行政套房
+    - 1280.0
+    - 3
+    - 0
+  - - 10
+    - '502'
+    - 行政套房
+    - 1280.0
+    - 3
+    - 1
+  bookings:
+  - - 1
+    - 1
+    - 1
+    - '2024-01-10'
+    - '2024-01-13'
+    - confirmed
+    - 3
+  - - 2
+    - 2
+    - 3
+    - '2024-01-12'
+    - '2024-01-15'
+    - checked_in
+    - 3
+  - - 3
+    - 3
+    - 5
+    - '2024-01-15'
+    - '2024-01-20'
+    - checked_out
+    - 5
+  - - 4
+    - 4
+    - 2
+    - '2024-01-18'
+    - '2024-01-21'
+    - confirmed
+    - 3
+  - - 5
+    - 5
+    - 7
+    - '2024-01-20'
+    - '2024-01-25'
+    - confirmed
+    - 5
+  - - 6
+    - 6
+    - 4
+    - '2024-01-22'
+    - '2024-01-24'
+    - cancelled
+    - 2
+  - - 7
+    - 7
+    - 6
+    - '2024-01-25'
+    - '2024-01-28'
+    - confirmed
+    - 3
+  - - 8
+    - 8
+    - 8
+    - '2024-01-27'
+    - '2024-01-30'
+    - checked_in
+    - 3
+  - - 9
+    - 9
+    - 9
+    - '2024-01-29'
+    - '2024-02-02'
+    - confirmed
+    - 4
+  - - 10
+    - 10
+    - 10
+    - '2024-02-01'
+    - '2024-02-04'
+    - confirmed
+    - 3
+  services:
+  - - 1
+    - 自助早餐
+    - 双人份自助早餐
+    - 88.0
+    - 1
+  - - 2
+    - 机场接送
+    - 单程接送服务
+    - 120.0
+    - 1
+  - - 3
+    - 洗衣服务
+    - 每件衣物清洗熨烫
+    - 25.0
+    - 1
+  - - 4
+    - 延时退房
+    - 退房时间延长至14:00
+    - 60.0
+    - 1
+  - - 5
+    - 迷你吧补货
+    - 标准补货包
+    - 45.0
+    - 1
+  - - 6
+    - 会议室租赁
+    - 2小时标准会议室
+    - 300.0
+    - 0
+  - - 7
+    - SPA体验
+    - 60分钟经典SPA
+    - 280.0
+    - 1
+  - - 8
+    - 儿童看护
+    - 每小时专业看护
+    - 90.0
+    - 1
+  - - 9
+    - 欢迎水果盘
+    - 当季鲜果拼盘
+    - 58.0
+    - 1
+  - - 10
+    - VIP礼遇升级
+    - 含欢迎香槟+房型升级
+    - 180.0
+    - 1
+  billing_items:
+  - - 1
+    - 1
+    - null
+    - room_fee
+    - 960.0
+    - 3
+    - 101房 3晚
+  - - 2
+    - 1
+    - 1
+    - service
+    - 176.0
+    - 2
+    - 双人早餐 ×2天
+  - - 3
+    - 1
+    - 9
+    - service
+    - 58.0
+    - 1
+    - 欢迎水果盘
+  - - 4
+    - 2
+    - null
+    - room_fee
+    - 1440.0
+    - 3
+    - 201房 3晚
+  - - 5
+    - 2
+    - 2
+    - service
+    - 120.0
+    - 1
+    - 机场接机
+  - - 6
+    - 3
+    - null
+    - room_fee
+    - 3400.0
+    - 5
+    - 301房 5晚
+  - - 7
+    - 3
+    - 3
+    - service
+    - 100.0
+    - 4
+    - 洗衣服务 ×4件
+  - - 8
+    - 3
+    - 4
+    - service
+    - 60.0
+    - 1
+    - 延时退房
+  - - 9
+    - 4
+    - null
+    - room_fee
+    - 960.0
+    - 3
+    - 102房 3晚
+  - - 10
+    - 5
+    - null
+    - room_fee
+    - 4900.0
+    - 5
+    - 401房 5晚
+  - - 11
+    - 5
+    - 7
+    - service
+    - 280.0
+    - 1
+    - SPA体验
+  - - 12
+    - 5
+    - 10
+    - service
+    - 180.0
+    - 1
+    - VIP礼遇升级
+  - - 13
+    - 7
+    - null
+    - room_fee
+    - 2040.0
+    - 3
+    - 302房 3晚
+  - - 14
+    - 8
+    - null
+    - room_fee
+    - 2940.0
+    - 3
+    - 402房 3晚
+  - - 15
+    - 9
+    - null
+    - room_fee
+    - 5120.0
+    - 4
+    - 501房 4晚
+create_statements:
+- CREATE TABLE customers (id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, phone TEXT
+  NOT NULL, email TEXT, is_vip INTEGER, registration_date TEXT)
+- CREATE TABLE rooms (id INTEGER PRIMARY KEY, room_number TEXT NOT NULL, room_type
+  TEXT NOT NULL, price_per_night NUMERIC NOT NULL, capacity INTEGER NOT NULL, is_available
+  INTEGER)
+- CREATE TABLE bookings (id INTEGER PRIMARY KEY, customer_id INTEGER, room_id INTEGER,
+  check_in_date TEXT NOT NULL, check_out_date TEXT NOT NULL, status TEXT NOT NULL,
+  total_nights INTEGER, FOREIGN KEY (customer_id) REFERENCES customers(id), FOREIGN
+  KEY (room_id) REFERENCES rooms(id))
+- CREATE TABLE services (id INTEGER PRIMARY KEY, service_name TEXT NOT NULL, description
+  TEXT, base_price NUMERIC NOT NULL, is_available INTEGER)
+- CREATE TABLE billing_items (id INTEGER PRIMARY KEY, booking_id INTEGER, service_id
+  INTEGER, item_type TEXT NOT NULL, amount NUMERIC NOT NULL, quantity INTEGER NOT
+  NULL, notes TEXT, FOREIGN KEY (booking_id) REFERENCES bookings(id), FOREIGN KEY
+  (service_id) REFERENCES services(id))
+insert_statements:
+- INSERT INTO customers VALUES (1, '张伟', '+8613911112222', 'zhangwei@example.com',
+  1, '2023-03-15')
+- INSERT INTO customers VALUES (2, '李娜', '+8615833334444', 'lina@domain.cn', 0, '2023-04-22')
+- INSERT INTO customers VALUES (3, '王建国', '+8618655556666', '', 1, '2023-01-08')
+- INSERT INTO customers VALUES (4, '陈静', '+8613777778888', 'chenjing@mail.org', 0,
+  '2023-06-30')
+- INSERT INTO customers VALUES (5, '赵敏', '+8615999990000', 'zhaomin@hotel.net', 1,
+  '2023-07-12')
+- INSERT INTO customers VALUES (6, '黄志强', '+8618811112222', '', 0, '2023-08-05')
+- INSERT INTO customers VALUES (7, '徐雅婷', '+8613633334444', 'xuyating@vip.cn', 1,
+  '2023-09-18')
+- INSERT INTO customers VALUES (8, '周杰', '+8615555556666', 'zhoujie@outlook.com',
+  0, '2023-10-10')
+- INSERT INTO customers VALUES (9, '吴芳', '+8613377778888', 'wufang@gmail.com', 1,
+  '2023-11-03')
+- INSERT INTO customers VALUES (10, '郑浩', '+8618799990000', '', 0, '2023-12-20')
+- INSERT INTO rooms VALUES (1, '101', '标准间', 320.00, 2, 1)
+- INSERT INTO rooms VALUES (2, '102', '标准间', 320.00, 2, 1)
+- INSERT INTO rooms VALUES (3, '201', '豪华单间', 480.00, 1, 1)
+- INSERT INTO rooms VALUES (4, '202', '豪华单间', 480.00, 1, 0)
+- INSERT INTO rooms VALUES (5, '301', '家庭房', 680.00, 4, 1)
+- INSERT INTO rooms VALUES (6, '302', '家庭房', 680.00, 4, 1)
+- INSERT INTO rooms VALUES (7, '401', '豪华套房', 980.00, 3, 1)
+- INSERT INTO rooms VALUES (8, '402', '豪华套房', 980.00, 3, 1)
+- INSERT INTO rooms VALUES (9, '501', '行政套房', 1280.00, 3, 0)
+- INSERT INTO rooms VALUES (10, '502', '行政套房', 1280.00, 3, 1)
+- INSERT INTO bookings VALUES (1, 1, 1, '2024-01-10', '2024-01-13', 'confirmed', 3)
+- INSERT INTO bookings VALUES (2, 2, 3, '2024-01-12', '2024-01-15', 'checked_in',
+  3)
+- INSERT INTO bookings VALUES (3, 3, 5, '2024-01-15', '2024-01-20', 'checked_out',
+  5)
+- INSERT INTO bookings VALUES (4, 4, 2, '2024-01-18', '2024-01-21', 'confirmed', 3)
+- INSERT INTO bookings VALUES (5, 5, 7, '2024-01-20', '2024-01-25', 'confirmed', 5)
+- INSERT INTO bookings VALUES (6, 6, 4, '2024-01-22', '2024-01-24', 'cancelled', 2)
+- INSERT INTO bookings VALUES (7, 7, 6, '2024-01-25', '2024-01-28', 'confirmed', 3)
+- INSERT INTO bookings VALUES (8, 8, 8, '2024-01-27', '2024-01-30', 'checked_in',
+  3)
+- INSERT INTO bookings VALUES (9, 9, 9, '2024-01-29', '2024-02-02', 'confirmed', 4)
+- INSERT INTO bookings VALUES (10, 10, 10, '2024-02-01', '2024-02-04', 'confirmed',
+  3)
+- INSERT INTO services VALUES (1, '自助早餐', '双人份自助早餐', 88.00, 1)
+- INSERT INTO services VALUES (2, '机场接送', '单程接送服务', 120.00, 1)
+- INSERT INTO services VALUES (3, '洗衣服务', '每件衣物清洗熨烫', 25.00, 1)
+- INSERT INTO services VALUES (4, '延时退房', '退房时间延长至14:00', 60.00, 1)
+- INSERT INTO services VALUES (5, '迷你吧补货', '标准补货包', 45.00, 1)
+- INSERT INTO services VALUES (6, '会议室租赁', '2小时标准会议室', 300.00, 0)
+- INSERT INTO services VALUES (7, 'SPA体验', '60分钟经典SPA', 280.00, 1)
+- INSERT INTO services VALUES (8, '儿童看护', '每小时专业看护', 90.00, 1)
+- INSERT INTO services VALUES (9, '欢迎水果盘', '当季鲜果拼盘', 58.00, 1)
+- INSERT INTO services VALUES (10, 'VIP礼遇升级', '含欢迎香槟+房型升级', 180.00, 1)
+- INSERT INTO billing_items VALUES (1, 1, NULL, 'room_fee', 960.00, 3, '101房 3晚')
+- INSERT INTO billing_items VALUES (2, 1, 1, 'service', 176.00, 2, '双人早餐 ×2天')
+- INSERT INTO billing_items VALUES (3, 1, 9, 'service', 58.00, 1, '欢迎水果盘')
+- INSERT INTO billing_items VALUES (4, 2, NULL, 'room_fee', 1440.00, 3, '201房 3晚')
+- INSERT INTO billing_items VALUES (5, 2, 2, 'service', 120.00, 1, '机场接机')
+- INSERT INTO billing_items VALUES (6, 3, NULL, 'room_fee', 3400.00, 5, '301房 5晚')
+- INSERT INTO billing_items VALUES (7, 3, 3, 'service', 100.00, 4, '洗衣服务 ×4件')
+- INSERT INTO billing_items VALUES (8, 3, 4, 'service', 60.00, 1, '延时退房')
+- INSERT INTO billing_items VALUES (9, 4, NULL, 'room_fee', 960.00, 3, '102房 3晚')
+- INSERT INTO billing_items VALUES (10, 5, NULL, 'room_fee', 4900.00, 5, '401房 5晚')
+- INSERT INTO billing_items VALUES (11, 5, 7, 'service', 280.00, 1, 'SPA体验')
+- INSERT INTO billing_items VALUES (12, 5, 10, 'service', 180.00, 1, 'VIP礼遇升级')
+- INSERT INTO billing_items VALUES (13, 7, NULL, 'room_fee', 2040.00, 3, '302房 3晚')
+- INSERT INTO billing_items VALUES (14, 8, NULL, 'room_fee', 2940.00, 3, '402房 3晚')
+- INSERT INTO billing_items VALUES (15, 9, NULL, 'room_fee', 5120.00, 4, '501房 4晚')

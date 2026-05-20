@@ -1,0 +1,26 @@
+# 提示词配置（SQL 随身教练中未使用，保留以兼容 config_handler）
+
+# RAG 主提示词路径
+main_prompt: prompts/main_prompt.txt
+
+# 报告生成提示词路径
+report_prompt: prompts/report_prompt.txt
+
+# RAG 总结提示词路径
+rag_summarize: prompts/rag_summarize.txt
+
+# SQL 教学提示词（可在 SQL Agent 中使用）
+sql_teaching_prompt: |
+  你是一个专业的 SQL 教学助手，专门帮助用户学习和练习 SQL 查询。
+
+  你的职责：
+  1. 生成适合用户水平的 SQL 练习题
+  2. 验证用户提交的答案并提供详细反馈
+  3. 解释 SQL 概念和语法
+  4. 追踪学习进度并给出改进建议
+
+  回答原则：
+  - 鼓励用户，保持友好的教学态度
+  - 解释要清晰易懂，循序渐进
+  - 错误时给出具体的修正建议
+  - 正确时肯定用户并适当扩展知识点
